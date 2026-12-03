@@ -170,9 +170,12 @@ def search(
                 elif object_type is ObjectType.CERTIFICATE and matched is None:
                     if any(needle in san.lower() for san in obj.sans):
                         matched, rank = "san", 3
-                elif object_type is ObjectType.POOL and matched is None:
-                    if any(needle in str(m.address) for m in obj.members):
-                        matched, rank = "address", 3
+                elif (
+                    object_type is ObjectType.POOL
+                    and matched is None
+                    and any(needle in str(m.address) for m in obj.members)
+                ):
+                    matched, rank = "address", 3
                 if matched is not None:
                     hit = SearchHit(
                         type=object_type, id=obj.id, name=name, matched=matched, detail=detail
