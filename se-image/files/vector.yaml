@@ -77,8 +77,8 @@ transforms:
     type: remap
     inputs: [parse, auth_parse, parse_waf]
     source: |
-      ts = to_unix_timestamp(now(), unit: "nanoseconds")
-      if exists(.timestamp) { ts = to_unix_timestamp(timestamp!(.timestamp), unit: "nanoseconds") }
+      ts = to_unix_timestamp!(now(), unit: "nanoseconds")
+      if exists(.timestamp) { ts = to_unix_timestamp!(timestamp!(.timestamp), unit: "nanoseconds") }
       attr = [
         { "key": "service.name", "value": { "stringValue": string!(.sy_service) } },
         { "key": "tenant", "value": { "stringValue": get_env_var!("TENANT_ID") } },
