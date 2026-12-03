@@ -30,17 +30,24 @@ class IdpKeys:
 
 
 def make_idp(common_name: str = "idp.example.test") -> IdpKeys:
-    """Generate a fresh RSA key and self-signed certificate."""
+    """Generate a fresh RSA key and self-signed certificate.
+
+    The certificate's validity follows the **wall clock**, not :data:`NOW`. ``signxml`` checks
+    the signing certificate against the real time, while the SAML timestamps are compared with
+    ``NOW``, so a certificate built around a fixed instant makes the whole suite fail the day it
+    expires (this one did: ``NOW + 30 days`` is 2026-11-09).
+    """
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, common_name)])
+    built = datetime.now(UTC)
     cert = (
         x509.CertificateBuilder()
         .subject_name(name)
         .issuer_name(name)
         .public_key(key.public_key())
         .serial_number(x509.random_serial_number())
-        .not_valid_before(NOW - timedelta(days=1))
-        .not_valid_after(NOW + timedelta(days=30))
+        .not_valid_before(built - timedelta(days=1))
+        .not_valid_after(built + timedelta(days=3650))
         .sign(key, hashes.SHA256())
     )
     return IdpKeys(

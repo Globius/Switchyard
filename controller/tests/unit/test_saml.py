@@ -6,7 +6,7 @@
 
 import base64
 import zlib
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -25,6 +25,17 @@ from tests.saml_idp import ACS, IDP, NOW, SP, encode, make_idp, response_xml, si
 IDP_KEY = make_idp()
 OTHER_KEY = make_idp("evil.example.test")
 RID = "_req1"
+
+
+def test_the_fixture_certificate_is_valid_at_the_wall_clock() -> None:
+    """A fixture certificate built around a fixed instant expires and breaks the suite (see
+    ``make_idp``); this pins the self-renewing rule so it cannot come back."""
+    from cryptography import x509
+
+    cert = x509.load_pem_x509_certificate(IDP_KEY.cert_pem.encode())
+    now = datetime.now(UTC)
+    assert cert.not_valid_before_utc <= now <= cert.not_valid_after_utc
+    assert cert.not_valid_after_utc - now > timedelta(days=365)
 
 
 def cfg(**kw: object) -> SamlConfig:
