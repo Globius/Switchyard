@@ -26,8 +26,15 @@ apt-get install -y -qq --no-install-recommends $(grep -v '^#' "$SRC/packages.txt
 curl -fsSL https://haproxy.debian.net/bernat.debian.org.gpg -o /usr/share/keyrings/haproxy.debian.net.gpg
 echo "deb [signed-by=/usr/share/keyrings/haproxy.debian.net.gpg] http://haproxy.debian.net trixie-backports-${HAPROXY_SERIES} main" \
   > /etc/apt/sources.list.d/haproxy.list
-curl -fsSL https://keys.datadoghq.com/DATADOG_APT_KEY_CURRENT.public | gpg --dearmor -o /usr/share/keyrings/datadog.gpg
-echo "deb [signed-by=/usr/share/keyrings/datadog.gpg] https://apt.vector.dev/ stable vector-0" > /etc/apt/sources.list.d/vector.list
+# Vector signs its repository with its own key since 2026-12-08 (before that, Datadog's). The primary fingerprint is pinned in
+# versions.env: a different key at this URL stops the build.
+VECTOR_KEY="$(mktemp)"
+curl -fsSL "$VECTOR_KEY_URL" -o "$VECTOR_KEY"
+vector_fpr="$(gpg --batch --with-colons --show-keys "$VECTOR_KEY" | awk -F: '$1 == "pub" { p = 1; next } p && $1 == "fpr" { print $10; p = 0 }')"
+[ "$vector_fpr" = "$VECTOR_KEY_FINGERPRINT" ] || { echo "the Vector package key does not match its pinned fingerprint (got: $vector_fpr)" >&2; exit 1; }
+gpg --batch --yes --dearmor -o /usr/share/keyrings/vector.gpg "$VECTOR_KEY"
+rm -f "$VECTOR_KEY"
+echo "deb [signed-by=/usr/share/keyrings/vector.gpg] https://apt.vector.dev/ stable vector-0" > /etc/apt/sources.list.d/vector.list
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends "haproxy=${HAPROXY_SERIES}.*" vector
 [ -z "${DATAPLANE_BIN:-}" ] || install -m 0755 "$DATAPLANE_BIN" /usr/bin/dataplaneapi

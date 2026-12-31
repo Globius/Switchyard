@@ -32,4 +32,10 @@ coraza-spoa (built from its tag), the CrowdSec bouncer and the CRS tarball in `s
 `coraza-spoa` slots ([adr/0083](../adr/0083-se-image-sidecar-slot-and-rolling-operations.md)). Roll a new template under a group with
 [rolling-upgrade.md](rolling-upgrade.md).
 
+**Vector's package key.** Vector signs `apt.vector.dev` with its own key since 2026-12-08. `versions.env` pins the key's URL and primary
+fingerprint, and `provision.sh` stops with `the Vector package key does not match its pinned fingerprint` if it gets another key. If Vector
+rotates the key again, take the new fingerprint from `https://setup.vector.dev`, check that it verifies
+`https://apt.vector.dev/dists/stable/InRelease`, and update `versions.env`. SEs built before this change trust only the old Datadog key, so
+`apt-get update` reports a signature error for the Vector repository there until they are replaced from a new template.
+
 Rollback: keep the previous template vmid; point `template_vmid` back.
