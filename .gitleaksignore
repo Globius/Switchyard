@@ -130,3 +130,5 @@ e08c9fbd16fce97eb1edc21b7807109817167784:controller/switchyard/services/sessions
 f3c063d5355f7fc525f3b658d2fb24b0334b479e:ui/src/api/schema.d.ts:private-key:21441
 f61ce506a4532e19f81703eff755b2e4e25a3e4f:controller/tests/unit/render/test_access.py:generic-api-key:346
 f61ce506a4532e19f81703eff755b2e4e25a3e4f:controller/tests/unit/render/test_broker.py:private-key:126
+# Public OpenPGP fingerprint of the Vector package signing key, pinned on purpose.
+7a61d1f2c58333ff44fbb0d0c9b0dfcda2a58236:se-image/versions.env:generic-api-key:9
